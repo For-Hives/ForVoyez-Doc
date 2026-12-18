@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@algolia/autocomplete-core':
-        specifier: 1.19.14
-        version: 1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)
+        specifier: 1.19.15
+        version: 1.19.15(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)
       '@headlessui/react':
         specifier: 2.2.10
         version: 2.2.10(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -142,16 +142,16 @@ packages:
     resolution: {integrity: sha512-aEAfP/GFquKKzWjQf7k7YDwEdk1vfgZ0IZZAASYa0X8AYm65yKuRy3TsdfXjqaEu5jj+sjyzJpwx7CFD/eBgvg==}
     engines: {node: '>= 14.0.0'}
 
-  '@algolia/autocomplete-core@1.19.14':
-    resolution: {integrity: sha512-vRF28mjfQJRV+KqJ4P7Z6e8wlwxbkDe1eui5m1veR9xAT7Oh61x1Dm8UdaQogwqA51Xno3bMXG7LYX0vmmWhSw==}
+  '@algolia/autocomplete-core@1.19.15':
+    resolution: {integrity: sha512-OekobU2oD2PyDR3vPg6rquRERAKnI0F6h+SFkx8jFe6qywZdZc1VI19ZLDT4u3VHKWhwfgZGim22JbgjXu2cSQ==}
 
-  '@algolia/autocomplete-plugin-algolia-insights@1.19.14':
-    resolution: {integrity: sha512-KRupJIkaCj1gIHr+XBMvW/7wYW8nU5aHWzA6pgs0He6klB665il5hG8qDXvIZVnLEdqltjwzpwQ9zbvL+AhTZg==}
+  '@algolia/autocomplete-plugin-algolia-insights@1.19.15':
+    resolution: {integrity: sha512-boxp4RvQw3FEzl360XB9PZcRDWusaqwfpNySErkkJ52MUUb2eIX8BN6D5tkXKYgC2/xIgV+VcZtz6KVSpuiC5g==}
     peerDependencies:
       search-insights: '>= 1 < 3'
 
-  '@algolia/autocomplete-shared@1.19.14':
-    resolution: {integrity: sha512-Cbc1LuSvl0Y9GZvNbyqzY7Rvfz3mT625ppHdlQVlNv01Y4A0GKvxGk0e1zAaVHHprO2haEybRF4kUEFK79lk4Q==}
+  '@algolia/autocomplete-shared@1.19.15':
+    resolution: {integrity: sha512-+Oe/eshqd1egiArbYdLWWmYHnc6n7YVsD7ZPEcCDuz6XCNypnqf4EKxVyjfIvXzO7t4m3I4TXG3+xX2kz2pdvg==}
     peerDependencies:
       '@algolia/client-search': '>= 4.9.1 < 6'
       algoliasearch: '>= 4.9.1 < 6'
@@ -3176,24 +3176,24 @@ snapshots:
       '@algolia/requester-fetch': 5.65.1
       '@algolia/requester-node-http': 5.65.1
 
-  '@algolia/autocomplete-core@1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)':
+  '@algolia/autocomplete-core@1.19.15(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)':
     dependencies:
-      '@algolia/autocomplete-plugin-algolia-insights': 1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)
-      '@algolia/autocomplete-shared': 1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
+      '@algolia/autocomplete-plugin-algolia-insights': 1.19.15(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)
+      '@algolia/autocomplete-shared': 1.19.15(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
     transitivePeerDependencies:
       - '@algolia/client-search'
       - algoliasearch
       - search-insights
 
-  '@algolia/autocomplete-plugin-algolia-insights@1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)':
+  '@algolia/autocomplete-plugin-algolia-insights@1.19.15(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)(search-insights@2.17.3)':
     dependencies:
-      '@algolia/autocomplete-shared': 1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
+      '@algolia/autocomplete-shared': 1.19.15(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)
       search-insights: 2.17.3
     transitivePeerDependencies:
       - '@algolia/client-search'
       - algoliasearch
 
-  '@algolia/autocomplete-shared@1.19.14(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)':
+  '@algolia/autocomplete-shared@1.19.15(@algolia/client-search@5.65.1)(algoliasearch@5.65.1)':
     dependencies:
       '@algolia/client-search': 5.65.1
       algoliasearch: 5.65.1
