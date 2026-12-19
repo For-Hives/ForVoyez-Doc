@@ -1,7 +1,13 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:base"],
+	"extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
 	"minimumReleaseAge": "3 days",
+	"internalChecksFilter": "strict",
+	"vulnerabilityAlerts": {
+		"enabled": true,
+		"minimumReleaseAge": null
+	},
+	"osvVulnerabilityAlerts": true,
 	"lockFileMaintenance": {
 		"enabled": true,
 		"automerge": true,
@@ -15,6 +21,11 @@
 			"automerge": true,
 			"automergeType": "pr",
 			"automergeStrategy": "squash"
+		},
+		{
+			"description": "A major is never merged without a human, whatever a preset or an earlier rule says.",
+			"matchUpdateTypes": ["major"],
+			"automerge": false
 		},
 		{
 			"description": "pnpm majors stay held: the nixpacks-install CI job still replays corepack 0.24.1, which cannot start pnpm 11+ (it looks for bin/pnpm.cjs), even though Coolify now builds with Railpack. Review this hold together with that job.",

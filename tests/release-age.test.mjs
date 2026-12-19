@@ -37,3 +37,32 @@ test('pnpm refuses the same releases during lock file maintenance', () => {
 test('no package escapes the pnpm delay', () => {
 	assert.doesNotMatch(workspace, /minimumReleaseAgeExclude/)
 })
+
+test('Renovate skips the releases that are still inside the delay', () => {
+	assert.equal(renovate.internalChecksFilter, 'strict')
+})
+
+// The pnpm delay above still applies to them: a fix younger than three days is
+// proposed at once, and its lock file resolves once the release is old enough.
+test('a security fix is proposed without the Renovate delay', () => {
+	assert.equal(renovate.vulnerabilityAlerts.enabled, true)
+	assert.equal(renovate.vulnerabilityAlerts.minimumReleaseAge, null)
+	assert.equal(renovate.osvVulnerabilityAlerts, true)
+})
+
+test('no major is merged without a human', () => {
+	assert.notEqual(renovate.automerge, true)
+	for (const rule of renovate.packageRules) {
+		if (rule.automerge === true) {
+			assert.ok(
+				rule.matchUpdateTypes && !rule.matchUpdateTypes.includes('major'),
+				JSON.stringify(rule)
+			)
+		}
+	}
+	// the last rule to speak about majors in general must refuse the merge
+	const majors = renovate.packageRules.filter(
+		rule => rule.matchUpdateTypes?.includes('major') && !rule.matchPackageNames
+	)
+	assert.equal(majors.at(-1)?.automerge, false)
+})
