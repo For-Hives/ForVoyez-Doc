@@ -66,3 +66,49 @@ test('no major is merged without a human', () => {
 	)
 	assert.equal(majors.at(-1)?.automerge, false)
 })
+
+test('a major pull request is opened with the "major" label', () => {
+	const majors = renovate.packageRules.filter(
+		rule => rule.matchUpdateTypes?.includes('major') && !rule.matchPackageNames
+	)
+	assert.deepEqual(majors.at(-1)?.addLabels, ['major'])
+})
+
+// The block is forced over every other rule (Renovate copies it into `force`):
+// an automerge here would also merge a major security fix.
+test('a security fix gets the "security" label and no merge rule of its own', () => {
+	assert.deepEqual(renovate.vulnerabilityAlerts.addLabels, ['security'])
+	assert.ok(!('automerge' in renovate.vulnerabilityAlerts))
+})
+
+test('a 0.x package merges its patches alone, never its minors', () => {
+	const merged = renovate.packageRules.filter(rule => rule.automerge === true)
+	const zero = merged.filter(rule => rule.matchCurrentVersion === '/^v?0\\./')
+	assert.equal(zero.length, 1)
+	assert.deepEqual(zero[0].matchUpdateTypes, ['patch'])
+	for (const rule of merged) {
+		if (rule.matchUpdateTypes?.includes('minor')) {
+			assert.equal(rule.matchCurrentVersion, '!/^v?0\\./', JSON.stringify(rule))
+		}
+	}
+})
+
+test('a replacement is never merged without a human', () => {
+	for (const rule of renovate.packageRules) {
+		if (rule.automerge === true) {
+			assert.ok(
+				!rule.matchUpdateTypes?.includes('replacement'),
+				JSON.stringify(rule)
+			)
+		}
+	}
+	const replacements = renovate.packageRules.filter(rule =>
+		rule.matchUpdateTypes?.includes('replacement')
+	)
+	assert.equal(replacements.at(-1)?.automerge, false)
+})
+
+test('the Dependency Dashboard stays on (config:recommended)', () => {
+	assert.ok(renovate.extends.includes('config:recommended'))
+	assert.notEqual(renovate.dependencyDashboard, false)
+})

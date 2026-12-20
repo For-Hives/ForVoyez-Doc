@@ -62,3 +62,13 @@ test('the pull request workflow reads no secret', () => {
 	assert.ok(build, 'build-test.yml not found')
 	assert.doesNotMatch(build.source, /secrets\./)
 })
+
+// Renovate merges on the result of lint-and-build: the built site must start
+// and serve its pages there, not only compile.
+test('the pull request workflow starts the built site and checks its pages', () => {
+	const build = workflows.find(({ file }) => file === 'build-test.yml')
+	const steps = build.source.split('\n  nixpacks-install:')[0]
+	const buildAt = steps.indexOf('run: pnpm build')
+	const smokeAt = steps.indexOf('run: pnpm test:smoke')
+	assert.ok(buildAt > 0 && smokeAt > buildAt)
+})

@@ -5,7 +5,8 @@
 	"internalChecksFilter": "strict",
 	"vulnerabilityAlerts": {
 		"enabled": true,
-		"minimumReleaseAge": null
+		"minimumReleaseAge": null,
+		"addLabels": ["security"]
 	},
 	"osvVulnerabilityAlerts": true,
 	"lockFileMaintenance": {
@@ -17,14 +18,28 @@
 	"packageRules": [
 		{
 			"matchUpdateTypes": ["minor", "patch"],
-			"matchCurrentVersion": "!/^0/",
+			"matchCurrentVersion": "!/^v?0\\./",
 			"automerge": true,
 			"automergeType": "pr",
 			"automergeStrategy": "squash"
 		},
 		{
-			"description": "A major is never merged without a human, whatever a preset or an earlier rule says.",
+			"description": "A 0.x package may break in a minor: only its patches are merged without a human.",
+			"matchUpdateTypes": ["patch"],
+			"matchCurrentVersion": "/^v?0\\./",
+			"automerge": true,
+			"automergeType": "pr",
+			"automergeStrategy": "squash"
+		},
+		{
+			"description": "A major is never merged without a human, whatever a preset or an earlier rule says. Its pull request is still opened, so the CI tells whether it breaks.",
 			"matchUpdateTypes": ["major"],
+			"automerge": false,
+			"addLabels": ["major"]
+		},
+		{
+			"description": "A replacement (another package) is never merged without a human.",
+			"matchUpdateTypes": ["replacement"],
 			"automerge": false
 		},
 		{

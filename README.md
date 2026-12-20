@@ -46,7 +46,7 @@ To run the ForVoyez documentation project locally, follow these steps:
 
 5. Open your browser and visit `http://localhost:3000` to view the documentation.
 
-Other scripts: `pnpm lint` (ESLint), `pnpm format:check` (Prettier), `pnpm test` (content checks of the pages in `tests/`: code examples, links to the app, prices, error bodies; it syntax-checks the examples with bash, Node, Python 3 and PHP when they are installed), `pnpm build` and `pnpm start`.
+Other scripts: `pnpm lint` (ESLint), `pnpm format:check` (Prettier), `pnpm test` (content checks of the pages in `tests/`: code examples, links to the app, prices, error bodies; it syntax-checks the examples with bash, Node, Python 3 and PHP when they are installed), `pnpm build`, `pnpm start` and `pnpm test:smoke` (after `pnpm build`: starts the built site on a free port and checks that every page answers 200 with its title, that its scripts and styles load, and that `/api/health` answers; the CI runs it on every pull request). `/api/health` answers `{"status":"ok"}` for the deployment health check.
 
 ## Prerequisites
 
