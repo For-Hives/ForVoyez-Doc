@@ -6,7 +6,7 @@
 	"vulnerabilityAlerts": {
 		"enabled": true,
 		"minimumReleaseAge": null,
-		"addLabels": ["security"]
+		"labels": ["security"]
 	},
 	"osvVulnerabilityAlerts": true,
 	"lockFileMaintenance": {

@@ -75,10 +75,16 @@ test('a major pull request is opened with the "major" label', () => {
 })
 
 // The block is forced over every other rule (Renovate copies it into `force`):
-// an automerge here would also merge a major security fix.
+// an automerge here would also merge a major security fix, and an `addLabels`
+// here would replace the "major" label of a major security fix. `labels` keeps
+// both: "security" from here, "major" from the major rule.
 test('a security fix gets the "security" label and no merge rule of its own', () => {
-	assert.deepEqual(renovate.vulnerabilityAlerts.addLabels, ['security'])
+	assert.deepEqual(renovate.vulnerabilityAlerts.labels, ['security'])
+	assert.ok(!('addLabels' in renovate.vulnerabilityAlerts))
 	assert.ok(!('automerge' in renovate.vulnerabilityAlerts))
+	for (const rule of renovate.packageRules) {
+		assert.ok(!('labels' in rule), JSON.stringify(rule))
+	}
 })
 
 test('a 0.x package merges its patches alone, never its minors', () => {
