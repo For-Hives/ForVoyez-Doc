@@ -38,6 +38,8 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Smoke test (starts the built site with pnpm start, checks every page)
+        run: pnpm test:smoke
 
   nixpacks-install:
     # Production (Coolify, Nixpacks 1.41.0) installs with corepack 0.24.1 on the
