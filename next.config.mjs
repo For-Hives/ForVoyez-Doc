@@ -71,6 +71,16 @@ const nextConfig = {
 						key: 'Referrer-Policy',
 						value: 'strict-origin-when-cross-origin',
 					},
+					{
+						// No script or style policy here: Umami and the inline scripts
+						// of Next.js would have to be tested against it in a browser.
+						key: 'Content-Security-Policy',
+						value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+					},
+					{
+						key: 'Permissions-Policy',
+						value: 'camera=(), microphone=(), geolocation=()',
+					},
 				],
 			},
 			{
