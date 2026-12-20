@@ -12,6 +12,9 @@ test('every path gets the security headers', async () => {
 	assert.deepEqual(
 		Object.fromEntries(all.headers.map(({ key, value }) => [key, value])),
 		{
+			'Content-Security-Policy':
+				"frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+			'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 			'Referrer-Policy': 'strict-origin-when-cross-origin',
 			'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 			'X-Content-Type-Options': 'nosniff',
