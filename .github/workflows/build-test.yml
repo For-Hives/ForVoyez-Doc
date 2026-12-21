@@ -14,8 +14,8 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        # 24: Coolify/Nixpacks (pinned by .nvmrc) and Docker image runtime, 22: oldest supported
-        node-version: [22, 24]
+        # 26: Coolify/Railpack (pinned by .nvmrc) and Docker image runtime, 24: previous LTS, 22: oldest supported
+        node-version: [22, 24, 26]
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
