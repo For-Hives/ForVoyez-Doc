@@ -1,7 +1,7 @@
 # Node.js base image, pnpm comes from corepack (version pinned by the
 # "packageManager" field of package.json)
 # see all versions at https://hub.docker.com/_/node/tags
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26
 
 FROM node:${NODE_VERSION}-slim AS base
 
