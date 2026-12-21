@@ -1,5 +1,6 @@
 # Node.js base image, pnpm comes from corepack (version pinned by the
-# "packageManager" field of package.json)
+# "packageManager" field of package.json). Node 25+ no longer ships corepack:
+# install it from npm first.
 # see all versions at https://hub.docker.com/_/node/tags
 ARG NODE_VERSION=26
 
@@ -10,7 +11,7 @@ ENV PATH="$PNPM_HOME:$PATH"
 
 WORKDIR /usr/src/app
 
-RUN corepack enable
+RUN npm install -g corepack@0.37.0 && corepack enable
 RUN apt update && apt install -y openssl
 
 
