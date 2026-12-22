@@ -43,6 +43,11 @@
 			"automerge": false
 		},
 		{
+			"description": "These three are released together with the same version: one pull request, so that production never runs @next/mdx and next at different versions.",
+			"matchPackageNames": ["next", "@next/mdx", "eslint-config-next"],
+			"groupName": "next"
+		},
+		{
 			"description": "pnpm majors stay held: the nixpacks-install CI job still replays corepack 0.24.1, which cannot start pnpm 11+ (it looks for bin/pnpm.cjs), even though Coolify now builds with Railpack. Review this hold together with that job.",
 			"matchPackageNames": ["pnpm"],
 			"matchUpdateTypes": ["major"],

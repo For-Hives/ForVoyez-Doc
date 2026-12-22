@@ -3,16 +3,18 @@
 // should. Run after `pnpm build` with `pnpm test:smoke`.
 //
 // Each page of src/app must answer 200 with its own title (the first `# ` line
-// of its page.mdx) in an <h1>, the scripts and styles it loads must answer
-// 200, /api/health must answer, an unknown path must give a 404, and the
-// server must log no error.
+// of its page.mdx) in an <h1>, with its own <title> and a description, the
+// scripts and styles it loads must answer 200, its internal links must lead to
+// a page and an anchor that exist, /api/health must answer, an unknown path
+// must give a 404, and the server must log no error. What needs a browser
+// (console errors, images, search, menu) is checked in e2e/.
 import { spawn } from 'node:child_process'
-import fs from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 
+import { pages } from './pages.mjs'
+
 const root = path.join(import.meta.dirname, '..')
-const appDir = path.join(root, 'src', 'app')
 
 const failures = []
 function check(ok, label, detail = '') {
@@ -23,20 +25,6 @@ function check(ok, label, detail = '') {
 		failures.push(label)
 	}
 }
-
-// The pages and the title each one must show, read from the sources
-const pages = fs
-	.readdirSync(appDir, { recursive: true })
-	.filter(file => path.basename(file) === 'page.mdx')
-	.sort()
-	.map(file => {
-		const dir = path.dirname(file)
-		const source = fs.readFileSync(path.join(appDir, file), 'utf8')
-		return {
-			route: dir === '.' ? '/' : `/${dir.split(path.sep).join('/')}`,
-			title: source.match(/^# (.+)$/m)?.[1].trim(),
-		}
-	})
 
 function freePort() {
 	return new Promise((resolve, reject) => {
@@ -95,17 +83,23 @@ async function waitForServer() {
 	return false
 }
 
-function textOf(html) {
-	return html
-		.replace(/<[^>]+>/g, '')
+function decode(text) {
+	return text
 		.replace(/&amp;/g, '&')
 		.replace(/&#x27;|&#39;/g, "'")
 		.replace(/&quot;/g, '"')
 		.replace(/&lt;/g, '<')
 		.replace(/&gt;/g, '>')
+}
+
+function textOf(html) {
+	return decode(html.replace(/<[^>]+>/g, ''))
 		.replace(/\s+/g, ' ')
 		.trim()
 }
+
+// title of a page without its own metadata (src/app/layout.jsx)
+const DEFAULT_TITLE = 'ForVoyez API Reference'
 
 // what Next.js shows when a page throws (the docs themselves mention
 // "Internal Server Error", so that text alone proves nothing)
@@ -134,6 +128,9 @@ try {
 
 	// every page
 	const assets = new Set()
+	const titles = new Map()
+	const idsOf = new Map()
+	const links = []
 	for (const { route, title } of pages) {
 		const response = await get(route)
 		const html = await response.text()
@@ -156,7 +153,50 @@ try {
 		)) {
 			assets.add(asset)
 		}
+
+		const head = html.split('</head>')[0]
+		const pageTitle = textOf(head.match(/<title>([^<]*)<\/title>/)?.[1] ?? '')
+		const description = head.match(
+			/<meta name="description" content="([^"]*)"/
+		)?.[1]
+		check(
+			pageTitle !== '' &&
+				pageTitle !== DEFAULT_TITLE &&
+				!titles.has(pageTitle) &&
+				Boolean(description?.trim()),
+			`${route} has its own title and a description`,
+			titles.has(pageTitle)
+				? `${pageTitle}, already used by ${titles.get(pageTitle)}`
+				: pageTitle
+		)
+		titles.set(pageTitle, route)
+
+		// the scripts carry the page a second time, as data
+		const body = html.replace(/<script\b[\s\S]*?<\/script>/g, '')
+		idsOf.set(
+			route,
+			new Set([...body.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => decode(id)))
+		)
+		for (const [, href] of body.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
+			links.push({ route, url: new URL(decode(href), base + route) })
+		}
 	}
+
+	// the internal links and their anchors
+	const internal = links.filter(({ url }) => url.origin === base)
+	const anchors = internal.filter(({ url }) => url.hash)
+	const broken = internal.filter(({ url }) => {
+		const ids = idsOf.get(url.pathname)
+		return !ids || (url.hash && !ids.has(decodeURIComponent(url.hash.slice(1))))
+	})
+	for (const { route, url } of broken) {
+		check(false, `link of ${route} to ${url.pathname}${url.hash}`, 'no target')
+	}
+	check(
+		anchors.length > 0 && broken.length === 0,
+		'the internal links and anchors have a target',
+		`${internal.length} links, ${anchors.length} with an anchor`
+	)
 
 	// the scripts and styles the pages load
 	check(assets.size > 0, 'the pages load scripts and styles', `${assets.size}`)

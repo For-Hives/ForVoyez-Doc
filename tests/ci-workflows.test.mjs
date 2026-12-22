@@ -72,3 +72,14 @@ test('the pull request workflow starts the built site and checks its pages', () 
 	const smokeAt = steps.indexOf('run: pnpm test:smoke')
 	assert.ok(buildAt > 0 && smokeAt > buildAt)
 })
+
+// Same job for the browser tests: a job of its own would not be required on
+// main, and a failure there would not stop a merge.
+test('the pull request workflow opens the built site in a browser', () => {
+	const build = workflows.find(({ file }) => file === 'build-test.yml')
+	const steps = build.source.split('\n  nixpacks-install:')[0]
+	const buildAt = steps.indexOf('run: pnpm build')
+	const e2eAt = steps.indexOf('run: pnpm test:e2e')
+	assert.ok(buildAt > 0 && e2eAt > buildAt)
+	assert.doesNotMatch(steps, /continue-on-error/)
+})

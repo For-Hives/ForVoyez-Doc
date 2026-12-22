@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A new push to the pull request replaces the run of the previous one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint-and-build:
     runs-on: ubuntu-latest
@@ -40,6 +45,14 @@ jobs:
         run: pnpm build
       - name: Smoke test (starts the built site with pnpm start, checks every page)
         run: pnpm test:smoke
+      # In this job, not in one of its own: main requires lint-and-build, and
+      # Renovate merges on it. Not on 22, the site is the same there.
+      - name: Install Chromium
+        if: matrix.node-version != 22
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser test (opens every page of the built site, desktop and mobile)
+        if: matrix.node-version != 22
+        run: pnpm test:e2e
 
   nixpacks-install:
     # Production (Coolify, Nixpacks 1.41.0) installs with corepack 0.24.1 on the
