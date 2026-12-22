@@ -46,7 +46,7 @@ To run the ForVoyez documentation project locally, follow these steps:
 
 5. Open your browser and visit `http://localhost:3000` to view the documentation.
 
-Other scripts: `pnpm lint` (ESLint), `pnpm format:check` (Prettier), `pnpm test` (content checks of the pages in `tests/`: code examples, links to the app, prices, error bodies; it syntax-checks the examples with bash, Node, Python 3 and PHP when they are installed), `pnpm build`, `pnpm start` and `pnpm test:smoke` (after `pnpm build`: starts the built site on a free port and checks that every page answers 200 with its title, that its scripts and styles load, and that `/api/health` answers; the CI runs it on every pull request). `/api/health` answers `{"status":"ok"}` for the deployment health check.
+Other scripts: `pnpm lint` (ESLint), `pnpm format:check` (Prettier), `pnpm test` (content checks of the pages in `tests/`: code examples, links to the app, prices, error bodies; it syntax-checks the examples with bash, Node, Python 3 and PHP when they are installed), `pnpm build`, `pnpm start` and `pnpm test:smoke` (after `pnpm build`: starts the built site on a free port and checks that every page answers 200 with its title, that its scripts and styles load, that its internal links and anchors exist, and that `/api/health` answers) and `pnpm test:e2e` (after `pnpm build`: opens every page of the built site in Chromium, desktop and mobile, and checks the console, the images, the search, the mobile menu and the code blocks; run `pnpm exec playwright install chromium` once before). The CI runs them all on every pull request. `/api/health` answers `{"status":"ok"}` for the deployment health check.
 
 ## Prerequisites
 
@@ -98,7 +98,7 @@ The site sends click events to the Umami website it shares with the app, so ever
 - `utm_content` is the slug of the link text. The MDX link (`a` in `src/components/mdx.jsx`) and `Button` read that text and pass it to `DocLink` as the `utmContent` string. `DocLink` is a client component and must not read its `children`: sent by a server component, they can reach it as a lazy reference without text, and the same link then gets two different values.
 - Never send personal data or what a visitor typed: the search only reports the length of the query. `doc-search-no-result` is sent at most once per opening of the search dialog, after a one-second pause on a query that finds nothing.
 - The tracker only runs on forvoyez.com, doc.forvoyez.com and docs.forvoyez.com: nothing is sent from localhost.
-- `pnpm test` reads the sources and renders no page. After a change to the links to the app, check the rendered pages on `pnpm build` and `pnpm start`: each link to forvoyez.com must have the same `utm_content` on a direct load of its page and after a client-side navigation to it (a click in the sidebar). `pnpm dev` must also load the page without a hydration error in the browser console.
+- `pnpm test` reads the sources and renders no page. `pnpm test:e2e` checks on the built site that the links to forvoyez.com have the same `utm_content` on a direct load of their page and after a client-side navigation to it (`e2e/parcours.spec.mjs`). After a change to the links to the app, `pnpm dev` must also load the page without a hydration error in the browser console.
 
 ---
 
