@@ -29,14 +29,15 @@ const NEXT_FAMILY = ['next', '@next/*']
 const SECURITY_FIX =
 	/^(@[\w.-]+\/)?[\w.-]+@\d+\.\d+\.\d+[\w.+-]*( \|\| \d+\.\d+\.\d+[\w.+-]*)*$/
 
+// A line this function cannot read is returned as is, so the test refuses it.
 function excludedFromPnpmDelay() {
-	const block =
-		workspace.match(
-			/^minimumReleaseAgeExclude:\n((?:[ \t]*(?:- .*|#.*)?\n)*)/m
-		)?.[1] ?? ''
-	return [...block.matchAll(/^\s*- (["']?)(.*?)\1\s*$/gm)].map(
-		match => match[2]
-	)
+	const lines =
+		workspace.split(/^minimumReleaseAgeExclude:\n/m)[1]?.split('\n') ?? []
+	const end = lines.findIndex(line => /^[^\s#-]/.test(line))
+	return lines
+		.slice(0, end === -1 ? undefined : end)
+		.filter(line => line.trim() && !line.trim().startsWith('#'))
+		.map(line => line.match(/^\s*- (["']?)(.*?)\1\s*$/)?.[2] ?? line)
 }
 
 test('Renovate waits one day after a release', () => {
