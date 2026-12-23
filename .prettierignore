@@ -1,1 +1,4 @@
 pnpm-lock.yaml
+
+# Renovate adds its security fixes to this file, with its own quotes: "@scope/name@1.2.3"
+pnpm-workspace.yaml
