@@ -16,10 +16,32 @@ const workspace = fs.readFileSync(
 	'utf8'
 )
 
-const THREE_DAYS_IN_MINUTES = 3 * 24 * 60
+const { dependencies, devDependencies } = JSON.parse(
+	fs.readFileSync(path.join(root, 'package.json'), 'utf8')
+)
 
-test('Renovate waits three days after a release', () => {
-	assert.equal(renovate.minimumReleaseAge, '3 days')
+const ONE_DAY_IN_MINUTES = 24 * 60
+
+// Released together with the same version: excluding next alone would block its fix.
+const NEXT_FAMILY = ['next', '@next/*']
+
+// What Renovate writes for a security fix: package@1.2.3, or package@1.2.3 || 1.2.4.
+const SECURITY_FIX =
+	/^(@[\w.-]+\/)?[\w.-]+@\d+\.\d+\.\d+[\w.+-]*( \|\| \d+\.\d+\.\d+[\w.+-]*)*$/
+
+// A line this function cannot read is returned as is, so the test refuses it.
+function excludedFromPnpmDelay() {
+	const lines =
+		workspace.split(/^minimumReleaseAgeExclude:\n/m)[1]?.split('\n') ?? []
+	const end = lines.findIndex(line => /^[^\s#-]/.test(line))
+	return lines
+		.slice(0, end === -1 ? undefined : end)
+		.filter(line => line.trim() && !line.trim().startsWith('#'))
+		.map(line => line.match(/^\s*- (["']?)(.*?)\1\s*$/)?.[2] ?? line)
+}
+
+test('Renovate waits one day after a release', () => {
+	assert.equal(renovate.minimumReleaseAge, '1 day')
 })
 
 test('no package rule removes the Renovate delay', () => {
@@ -31,23 +53,43 @@ test('no package rule removes the Renovate delay', () => {
 test('pnpm refuses the same releases during lock file maintenance', () => {
 	assert.equal(renovate.lockFileMaintenance.automerge, true)
 	const age = workspace.match(/^minimumReleaseAge: (\d+)$/m)?.[1]
-	assert.equal(Number(age), THREE_DAYS_IN_MINUTES)
+	assert.equal(Number(age), ONE_DAY_IN_MINUTES)
 })
 
-test('no package escapes the pnpm delay', () => {
-	assert.doesNotMatch(workspace, /minimumReleaseAgeExclude/)
+test('only Next and exact security fixes escape the pnpm delay', () => {
+	// a single line, in the form read above: nothing can be excluded out of sight
+	assert.equal(workspace.match(/minimumReleaseAgeExclude\b/g)?.length, 1)
+	const excluded = excludedFromPnpmDelay()
+	for (const name of NEXT_FAMILY) assert.ok(excluded.includes(name), name)
+	for (const entry of excluded) {
+		if (!NEXT_FAMILY.includes(entry)) assert.match(entry, SECURITY_FIX)
+	}
+})
+
+test('Next stays at an exact version, as nothing delays its releases in pnpm', () => {
+	const next = Object.entries({ ...dependencies, ...devDependencies }).filter(
+		([name]) => /^(next$|@next\/)/.test(name)
+	)
+	assert.ok(next.some(([name]) => name === 'next'))
+	for (const [name, version] of next) {
+		assert.match(version, /^\d+\.\d+\.\d+(-[\w.]+)?$/, name)
+	}
 })
 
 test('Renovate skips the releases that are still inside the delay', () => {
 	assert.equal(renovate.internalChecksFilter, 'strict')
 })
 
-// The pnpm delay above still applies to them: a fix younger than three days is
-// proposed at once, and its lock file resolves once the release is old enough.
-test('a security fix is proposed without the Renovate delay', () => {
+// toolSettings lets Renovate add the fix to minimumReleaseAgeExclude, as
+// package@version: without it, pnpm would refuse a fix younger than one day.
+test('a security fix waits neither for Renovate nor for pnpm', () => {
 	assert.equal(renovate.vulnerabilityAlerts.enabled, true)
 	assert.equal(renovate.vulnerabilityAlerts.minimumReleaseAge, null)
 	assert.equal(renovate.osvVulnerabilityAlerts, true)
+	assert.equal(
+		renovate.toolSettings.minimumReleaseAgeExcludeSecurityUpdates,
+		true
+	)
 })
 
 test('no major is merged without a human', () => {
