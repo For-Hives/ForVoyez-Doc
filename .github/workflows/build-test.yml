@@ -55,26 +55,54 @@ jobs:
         run: pnpm test:e2e
 
   nixpacks-install:
-    # Production (Coolify, Nixpacks 1.41.0) installs with corepack 0.24.1 on the
-    # Node major from .nvmrc. Replay that path so a package manager it cannot
-    # run (e.g. pnpm 11+) fails here instead of on the next deploy.
+    # The name is historical: main requires a check called nixpacks-install.
+    # Production (Coolify) builds with Railpack 0.43.0. This job builds the same
+    # image, with the Node and pnpm versions of the repository, and starts it:
+    # what Railpack cannot run fails here instead of on the next deploy.
+    # Coolify picks its Railpack version (first lines of a deployment log), and
+    # Renovate does not follow it: when it changes, update the three values.
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      RAILPACK_ARCHIVE: v0.43.0/railpack-v0.43.0-x86_64-unknown-linux-musl.tar.gz
+      RAILPACK_SHA256: 248a8f60f36854aabed6124113631078a802de3461660855fc4de9c26065c1fb
+      RAILPACK_FRONTEND: ghcr.io/railwayapp/railpack-frontend:v0.43.0@sha256:355ef61fae6f2551103cd8b10c710cb07167dd353d561f15c69b8d7ac1c676cc
+      # what Coolify adds to the image for its health check
+      RAILPACK_DEPLOY_APT_PACKAGES: '... curl wget'
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Node.js (version from .nvmrc)
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-      - name: Install like Nixpacks (corepack 0.24.1)
+      - name: Install Railpack
         run: |
-          npm install -g corepack@0.24.1
-          corepack enable
-          pnpm --version
-          pnpm i --frozen-lockfile
+          curl -fsSL -o "$RUNNER_TEMP/railpack.tar.gz" \
+            "https://github.com/railwayapp/railpack/releases/download/$RAILPACK_ARCHIVE"
+          echo "$RAILPACK_SHA256  $RUNNER_TEMP/railpack.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/railpack.tar.gz" -C "$RUNNER_TEMP" railpack
+      - name: Prepare the build plan
+        run: |
+          "$RUNNER_TEMP/railpack" prepare . \
+            --env "RAILPACK_DEPLOY_APT_PACKAGES=$RAILPACK_DEPLOY_APT_PACKAGES" \
+            --plan-out "$RUNNER_TEMP/plan.json" --info-out "$RUNNER_TEMP/info.json"
+      - name: Check the Node and pnpm versions of the plan
+        run: |
+          version() { jq -r ".resolvedPackages.$1.resolvedVersion" "$RUNNER_TEMP/info.json"; }
+          test "$(version node | cut -d. -f1)" = "$(cat .nvmrc)"
+          test "pnpm@$(version pnpm)" = "$(jq -r .packageManager package.json)"
+      - name: Build the image
+        run: |
+          docker buildx create --use --driver docker-container
+          docker buildx build . --load --tag forvoyez-doc:railpack \
+            --file "$RUNNER_TEMP/plan.json" \
+            --build-arg "BUILDKIT_SYNTAX=$RAILPACK_FRONTEND" \
+            --secret id=RAILPACK_DEPLOY_APT_PACKAGES,env=RAILPACK_DEPLOY_APT_PACKAGES
+      # no network: a start that installs or downloads anything fails
+      - name: Start the image
+        run: |
+          docker run --detach --name doc --network none forvoyez-doc:railpack
+          docker exec doc curl -fsS --retry 30 --retry-delay 1 --retry-connrefused \
+            http://127.0.0.1:3000/api/health || { docker logs doc; exit 1; }
 
   docker:
     runs-on: ubuntu-latest

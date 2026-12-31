@@ -58,12 +58,6 @@
 			"groupName": "next"
 		},
 		{
-			"description": "pnpm majors stay held: the nixpacks-install CI job still replays corepack 0.24.1, which cannot start pnpm 11+ (it looks for bin/pnpm.cjs), even though Coolify now builds with Railpack. Review this hold together with that job.",
-			"matchPackageNames": ["pnpm"],
-			"matchUpdateTypes": ["major"],
-			"enabled": false
-		},
-		{
 			"description": "Vulnerability without a known fixed version: the PR opens at once and a person reviews it.",
 			"matchJsonata": [
 				"isVulnerabilityAlert = true and $substring(allowedVersions, 0, 2) = \"> \""
