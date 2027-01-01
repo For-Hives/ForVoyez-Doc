@@ -62,7 +62,7 @@
 		"@playwright/test": "1.66.1",
 		"eslint": "10.17.0",
 		"eslint-config-next": "16.5.3",
-		"eslint-config-prettier": "10.2.0",
+		"eslint-config-prettier": "10.3.0",
 		"eslint-plugin-no-only-tests": "3.4.0",
 		"eslint-plugin-prettier": "5.5.7",
 		"husky": "9.1.7",
